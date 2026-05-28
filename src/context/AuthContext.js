@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
     console.log('[AUTH] 인증 상태 감지 시작');
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
-        console.log('[AUTH] 로그인 상태:', firebaseUser.uid, '|', firebaseUser.displayName || '익명', '|', firebaseUser.isAnonymous ? '익명' : '이메일');
+        console.log('[AUTH] 로그인 상태:', firebaseUser.uid, '|', firebaseUser.displayName || '(이름없음)', '|', firebaseUser.email);
       } else {
         console.log('[AUTH] 로그아웃 상태');
       }

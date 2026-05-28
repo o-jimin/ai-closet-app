@@ -99,6 +99,20 @@ export async function getComments(postId) {
   }
 }
 
+export async function deleteComment(postId, commentId) {
+  console.log('[POST] 댓글 삭제:', postId, commentId);
+  try {
+    await deleteDoc(doc(db, 'posts', postId, 'comments', commentId));
+    // 삭제 후 실제 남은 댓글 수로 동기화
+    const remaining = await getDocs(collection(db, 'posts', postId, 'comments'));
+    await updateDoc(doc(db, 'posts', postId), { commentCount: remaining.size });
+    console.log('[POST] 댓글 삭제 완료, 남은 댓글:', remaining.size);
+  } catch (error) {
+    console.error('[POST] 댓글 삭제 실패:', error.code, error.message);
+    throw error;
+  }
+}
+
 export async function deletePost(postId) {
   console.log('[POST] 게시글 삭제:', postId);
   try {

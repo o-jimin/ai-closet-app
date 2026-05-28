@@ -14,7 +14,7 @@ export default function CreatePostScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
 
   async function pickImage() {
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6, allowsEditing: true });
     if (!r.canceled) setImageUri(r.assets[0].uri);
   }
 

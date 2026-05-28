@@ -30,8 +30,11 @@ export async function uploadClothImage(uid, imageUri) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('[CLOTH] Cloudinary 업로드 실패:', response.status, data?.error?.message);
-      throw new Error(`이미지 업로드 실패: ${data?.error?.message || response.status}`);
+      console.log('[CLOTH] Cloudinary 업로드 실패:', response.status);
+      if (response.status === 413 || data?.error?.message?.includes('too large')) {
+        throw new Error('이미지 용량이 너무 커요. 다른 사진을 선택해주세요.');
+      }
+      throw new Error(`이미지 업로드에 실패했어요. 다시 시도해주세요.`);
     }
 
     console.log('[CLOTH] 이미지 업로드 성공:', data.secure_url.substring(0, 60) + '...');

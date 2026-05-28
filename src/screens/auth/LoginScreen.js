@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, ActivityIndicator, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
-import { login, register, loginAnonymously } from '../../services/authService';
+import { login, register } from '../../services/authService';
 import { COLORS } from '../../utils/constants';
 import { T, S, R, SHADOW } from '../../utils/theme';
 
@@ -38,16 +38,6 @@ export default function LoginScreen() {
     }
   }
 
-  async function handleAnonymous() {
-    try {
-      setLoading(true);
-      await loginAnonymously();
-    } catch (error) {
-      Alert.alert('오류', error.message);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   if (loading) {
     return <View style={[T.screenWhite, T.center]}><ActivityIndicator size="large" color={COLORS.primary} /></View>;
@@ -84,15 +74,6 @@ export default function LoginScreen() {
           </Text>
         </TouchableOpacity>
 
-        <View style={styles.dividerRow}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>또는</Text>
-          <View style={styles.dividerLine} />
-        </View>
-
-        <TouchableOpacity style={T.btnOutline} onPress={handleAnonymous}>
-          <Text style={styles.skipLabel}>둘러보기</Text>
-        </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
@@ -122,8 +103,4 @@ const styles = StyleSheet.create({
   toggleBtn: { alignItems: 'center', paddingVertical: S.sm },
   toggleText: { fontSize: 14, color: COLORS.textSecondary },
   toggleHighlight: { color: COLORS.primary, fontWeight: '700' },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: S.xs },
-  dividerLine: { flex: 1, height: 1, backgroundColor: COLORS.border },
-  dividerText: { marginHorizontal: S.lg, fontSize: 13, color: COLORS.textTertiary },
-  skipLabel: { color: COLORS.textSecondary, fontWeight: '600', fontSize: 15 },
 });

@@ -51,11 +51,6 @@ export default function ClothDetailScreen({ route, navigation }) {
           </View>
         )}
 
-        <View style={styles.infoBlock}>
-          <Text style={T.caption}>착용 횟수</Text>
-          <Text style={[T.h2, { marginTop: S.xs }]}>{cloth.wearCount || 0}<Text style={T.caption}> 회</Text></Text>
-        </View>
-
         <TouchableOpacity style={[T.btnDanger, { marginTop: S.xxl }]} onPress={handleDelete}>
           <Text style={{ color: COLORS.error, fontWeight: '600', fontSize: 15 }}>삭제하기</Text>
         </TouchableOpacity>
