@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, FlatList, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
@@ -16,6 +17,7 @@ LocaleConfig.locales['kr'] = {
 LocaleConfig.defaultLocale = 'kr';
 
 export default function TravelScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +45,11 @@ export default function TravelScreen({ navigation }) {
   }
 
   return (
-    <View style={T.screen}>
+    <View style={[T.screen, { paddingTop: insets.top }]}>
+      <View style={T.header}>
+        <Text style={T.h1}>여행</Text>
+        <Text style={[T.caption, { marginTop: 4 }]}>여행 일정과 코디를 관리하세요</Text>
+      </View>
       <View style={styles.calendarWrap}>
         <Calendar markingType="period" markedDates={getMarkedDates()}
           theme={{ todayTextColor: COLORS.primary, arrowColor: COLORS.primary, textDayFontWeight: '500', textMonthFontWeight: '700', textMonthFontSize: 16 }}
@@ -53,9 +59,16 @@ export default function TravelScreen({ navigation }) {
         <Text style={T.sectionTitle}>내 여행</Text>
         {loading ? <ActivityIndicator color={COLORS.primary} /> : trips.length === 0 ? (
           <View style={[T.card, T.center, { paddingVertical: 36 }]}>
-            <Text style={{ fontSize: 36, marginBottom: S.sm }}>✈️</Text>
-            <Text style={[T.body, { fontWeight: '600' }]}>등록된 여행이 없어요</Text>
-            <Text style={[T.caption, { marginTop: S.xs }]}>+ 버튼으로 여행을 추가해보세요</Text>
+            <Text style={{ fontSize: 48, marginBottom: S.md }}>✈️</Text>
+            <Text style={{ fontSize: 16, fontWeight: '600', color: '#aaa' }}>등록된 여행이 없어요</Text>
+            <Text style={{ fontSize: 13, color: '#ccc', marginTop: 6 }}>여행 일정을 등록하고 코디를 준비하세요</Text>
+            <TouchableOpacity
+              style={styles.emptyBtn}
+              onPress={() => navigation.navigate('AddTrip')}
+            >
+              <Text style={{ fontSize: 16 }}>✈️</Text>
+              <Text style={styles.emptyBtnText}>여행 등록하기</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <FlatList data={trips} keyExtractor={(i) => i.id} scrollEnabled={false}
@@ -77,7 +90,7 @@ export default function TravelScreen({ navigation }) {
         )}
       </View>
       <TouchableOpacity style={T.fab} onPress={() => navigation.navigate('AddTrip')} activeOpacity={0.8}>
-        <Text style={T.fabText}>+</Text>
+        <Text style={T.fabIcon}>✏️</Text>
       </TouchableOpacity>
     </View>
   );
@@ -87,4 +100,12 @@ const styles = StyleSheet.create({
   calendarWrap: { backgroundColor: COLORS.surface, paddingBottom: S.sm, borderBottomWidth: 1, borderBottomColor: COLORS.divider },
   nightsBadge: { backgroundColor: COLORS.primaryLight, paddingHorizontal: S.md, paddingVertical: S.xs, borderRadius: R.full },
   nightsText: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
+  emptyBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    marginTop: 16, paddingHorizontal: 24, paddingVertical: 12,
+    backgroundColor: COLORS.primary, borderRadius: 12,
+    shadowColor: COLORS.primary, shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
+  },
+  emptyBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
 });

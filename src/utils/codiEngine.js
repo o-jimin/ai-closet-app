@@ -31,13 +31,19 @@ const TPO_PREFERENCES = {
  * @returns {Array} 추천 코디 세트 (최대 3세트)
  */
 export function recommendCodi(clothes, weather, tpo = '캐주얼') {
-  if (!clothes || clothes.length === 0) return [];
+  console.log('[CODI] 코디 추천 시작 | 옷:', clothes?.length + '벌 | 기온:', weather?.temp + '°C | TPO:', tpo);
+
+  if (!clothes || clothes.length === 0) {
+    console.log('[CODI] 옷 없음 → 추천 불가');
+    return [];
+  }
 
   const { temp, rain } = weather;
 
   // 1. 기온에 맞는 룰 찾기
   const tempRule = TEMP_RULES.find((r) => temp >= r.min);
   const recommended = tempRule.categories;
+  console.log('[CODI] 기온 룰 적용:', temp + '°C → min', tempRule.min, '| 카테고리:', Object.keys(recommended).join(', '));
 
   // 2. TPO 필터
   const tpoPref = TPO_PREFERENCES[tpo] || TPO_PREFERENCES['캐주얼'];
@@ -63,10 +69,12 @@ export function recommendCodi(clothes, weather, tpo = '캐주얼') {
     });
 
     candidates[cat] = filtered;
+    console.log('[CODI] ', cat, '후보:', filtered.length + '벌', filtered.map(c => c.subcategory).join(', ') || '없음');
   }
 
   // 4. 상의/하의 최소 조건 체크 — 부족하면 추천 불가
   if (!candidates['상의']?.length || !candidates['하의']?.length) {
+    console.log('[CODI] 상의/하의 부족 → 추천 불가 (상의:', candidates['상의']?.length || 0, '하의:', candidates['하의']?.length || 0, ')');
     return [];
   }
 
@@ -98,7 +106,9 @@ export function recommendCodi(clothes, weather, tpo = '캐주얼') {
   }
 
   // 중복 제거 (동일 세트 방지)
-  return deduplicateSets(codiSets);
+  const result = deduplicateSets(codiSets);
+  console.log('[CODI] 추천 완료:', result.length + '세트 생성');
+  return result;
 }
 
 function buildReason(temp, rain, tpo) {

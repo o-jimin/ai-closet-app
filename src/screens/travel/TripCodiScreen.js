@@ -17,8 +17,18 @@ export default function TripCodiScreen({ route }) {
     try {
       setLoading(true);
       const clothes = await getClothes(user.uid);
-      if (clothes.length === 0) return Alert.alert('옷 부족', '옷장에 옷을 먼저 등록해주세요');
+      if (clothes.length === 0) {
+        Alert.alert('옷 부족', '옷장에 옷을 먼저 등록해주세요');
+        return;
+      }
       const codi = await generateTripCodi(trip.destination, trip.nights || 0, clothes);
+      if (codi.length === 0) {
+        Alert.alert(
+          '코디 추천 불가',
+          '옷장에 충분한 옷이 없어 코디를 추천드릴 수 없어요.\n상의와 하의를 추가해주세요.'
+        );
+        return;
+      }
       setDailyCodi(codi);
       await updateTripCodi(user.uid, trip.id, codi);
     } catch (e) { Alert.alert('오류', e.message); }

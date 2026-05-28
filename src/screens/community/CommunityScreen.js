@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { getPosts, toggleLike } from '../../services/postService';
@@ -7,6 +8,7 @@ import { COLORS } from '../../utils/constants';
 import { T, S, R, SHADOW } from '../../utils/theme';
 
 export default function CommunityScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,13 +41,24 @@ export default function CommunityScreen({ navigation }) {
   }
 
   return (
-    <View style={T.screen}>
-      {loading ? <View style={[T.screen, T.center]}><ActivityIndicator size="large" color={COLORS.primary} /></View> :
+    <View style={[T.screen, { paddingTop: insets.top }]}>
+      <View style={T.header}>
+        <Text style={T.h1}>소통</Text>
+        <Text style={[T.caption, { marginTop: 4 }]}>다른 사람의 코디를 구경해보세요</Text>
+      </View>
+      {loading ? <View style={[T.screen, T.center]}><ActivityIndicator size="small" color={COLORS.primary} /></View> :
         posts.length === 0 ? (
           <View style={T.emptyState}>
             <Text style={{ fontSize: 48, marginBottom: S.lg }}>💬</Text>
-            <Text style={[T.body, { fontWeight: '600' }]}>아직 게시글이 없어요</Text>
-            <Text style={[T.caption, { marginTop: S.xs }]}>첫 코디를 공유해보세요!</Text>
+            <Text style={{ fontSize: 16, fontWeight: '600', color: '#aaa' }}>아직 게시글이 없어요</Text>
+            <Text style={{ fontSize: 13, color: '#ccc', marginTop: 6 }}>첫 코디를 공유해보세요!</Text>
+            <TouchableOpacity
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, paddingHorizontal: 24, paddingVertical: 12, backgroundColor: COLORS.primary, borderRadius: 12, shadowColor: COLORS.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 }}
+              onPress={() => navigation.navigate('CreatePost')}
+            >
+              <Text style={{ fontSize: 16 }}>✏️</Text>
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>코디 공유하기</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <FlatList data={posts} keyExtractor={(i) => i.id}
@@ -84,7 +97,7 @@ export default function CommunityScreen({ navigation }) {
           />
         )}
       <TouchableOpacity style={T.fab} onPress={() => navigation.navigate('CreatePost')} activeOpacity={0.8}>
-        <Text style={T.fabText}>+</Text>
+        <Text style={T.fabIcon}>✏️</Text>
       </TouchableOpacity>
     </View>
   );
